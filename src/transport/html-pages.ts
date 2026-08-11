@@ -81,28 +81,28 @@ export function renderApifySection(ctx: ApifySectionContext): string {
   const registerForm = `<form method="POST" action="/auth/register-apify-token">
         ${returnHidden}
         ${tokenField}
-        <button type="submit">Validar y guardar</button>
+        <button type="submit">Valider et enregistrer</button>
       </form>
-      <p class="hint">Consíguelo en <a href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener noreferrer">console.apify.com</a>. Cuesta aprox. USD 0,75 por cada 1.000 anuncios.</p>`;
+      <p class="hint">Obtenez-le sur <a href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener noreferrer">console.apify.com</a>. Environ 0,75 USD pour 1 000 annonces.</p>`;
 
   if (!ctx.status.registered) {
     return `<div class="section">
       <div class="section-title">Apify — Ad Library (opcional)</div>
       <details>
-        <summary>Conectar Apify para investigar anuncios de la competencia</summary>
+        <summary>Connecter Apify pour analyser les annonces concurrentes</summary>
         ${registerForm}
       </details>
-      ${ctx.variant === "consent" ? `<p class="hint">Opcional: no hace falta para aprobar.</p>` : ""}
+      ${ctx.variant === "consent" ? `<p class="hint">Optionnel : pas nécessaire pour approuver.</p>` : ""}
     </div>`;
   }
 
-  const account = escapeHtml(ctx.status.apifyUsername ?? ctx.status.apifyUserId ?? "cuenta Apify");
+  const account = escapeHtml(ctx.status.apifyUsername ?? ctx.status.apifyUserId ?? "compte Apify");
   const updated = formatUpdatedAt(ctx.status.updatedAt);
   const disconnect =
     ctx.variant === "connections"
       ? `<form method="POST" action="/auth/delete-apify-token" class="inline">
           ${returnHidden}
-          <button type="submit" class="danger">Desconectar</button>
+          <button type="submit" class="danger">Déconnecter</button>
         </form>`
       : "";
 
@@ -110,12 +110,12 @@ export function renderApifySection(ctx: ApifySectionContext): string {
       <div class="section-title">Apify — Ad Library (opcional)</div>
       <div class="token-row">
         <span class="token-name">${account}</span>
-        <span class="badge">conectado</span>
+        <span class="badge">connecté</span>
         ${updated ? `<span class="token-expiry">${updated}</span>` : ""}
         <span class="row-actions">${disconnect}</span>
       </div>
       <details>
-        <summary>Reemplazar token</summary>
+        <summary>Remplacer le token</summary>
         ${registerForm}
       </details>
     </div>`;
@@ -140,29 +140,29 @@ export function userInitials(user: { name: string | null; email: string | null }
 
 /** `kind` and the day count are trusted enum/number values, so only names are escaped. */
 export function describeTokenExpiry(token: MetaTokenSummary): string {
-  if (token.kind === "system_user") return "no expira";
+  if (token.kind === "system_user") return "n'expire pas";
   if (!token.expiresAt) return "—";
-  return `${Math.max(0, Math.ceil((token.expiresAt - Date.now() / 1000) / 86400))} días`;
+  return `${Math.max(0, Math.ceil((token.expiresAt - Date.now() / 1000) / 86400))} jours`;
 }
 
 function renderMetaTokenRows(ctx: ConnectionsPageContext): string {
   if (ctx.tokens.length === 0) {
-    return `<p class="no-tokens">No hay tokens de Meta conectados. Cierra sesión y vuelve a iniciar, o registra un System User token desde la pantalla de autorización.</p>`;
+    return `<p class="no-tokens">Aucun token Meta connecté. Déconnectez-vous puis reconnectez-vous, ou enregistrez un token System User depuis l'écran d'autorisation.</p>`;
   }
 
   return ctx.tokens
     .map((t) => {
       const isActive = t.name === ctx.activeName;
-      const expired = t.isExpired ? '<span class="badge badge-warn">expirado</span>' : "";
+      const expired = t.isExpired ? '<span class="badge badge-warn">expiré</span>' : "";
       const businessChip = t.businessName
         ? `<span class="badge badge-bm" title="Business Manager">${escapeHtml(t.businessName)}</span>`
         : "";
       const action = isActive
-        ? '<span class="active-mark">activo</span>'
+        ? '<span class="active-mark">actif</span>'
         : `<form method="POST" action="/auth/select-token" class="inline">
             <input type="hidden" name="name" value="${escapeHtml(t.name)}" />
             <input type="hidden" name="return" value="${CONNECTIONS_PATH}" />
-            <button type="submit">Usar</button>
+            <button type="submit">Utiliser</button>
           </form>`;
 
       return `<div class="token-row${isActive ? " active" : ""}">
@@ -179,11 +179,11 @@ function renderMetaTokenRows(ctx: ConnectionsPageContext): string {
 
 export function renderConnectionsPage(ctx: ConnectionsPageContext): string {
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="fr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Conexiones — Meta Ads MCP</title>
+  <title>Connexions — Meta Ads MCP</title>
   <style>
 ${PAGE_STYLES}
 ${PAGE_EXTRA_STYLES}
@@ -194,19 +194,19 @@ ${PAGE_EXTRA_STYLES}
     <div class="user">
       <div class="avatar">${escapeHtml(userInitials(ctx.user) || "U")}</div>
       <div class="user-info">
-        <div class="user-name">${escapeHtml(ctx.user.name ?? "Usuario Meta")}</div>
+        <div class="user-name">${escapeHtml(ctx.user.name ?? "Utilisateur Meta")}</div>
         <div class="user-email">${escapeHtml(ctx.user.email ?? ctx.user.fbUserId)}</div>
       </div>
       <form method="POST" action="/auth/logout" class="inline">
-        <button type="submit" class="logout">Salir</button>
+        <button type="submit" class="logout">Se déconnecter</button>
       </form>
     </div>
 
-    <h1>Conexiones</h1>
-    <p class="subtitle">Credenciales guardadas para tu cuenta. Se aplican a todos los clientes MCP que autorices.</p>
+    <h1>Connexions</h1>
+    <p class="subtitle">Identifiants enregistrés pour votre compte. Ils s'appliquent à tous les clients MCP que vous autorisez.</p>
 
     <div class="section">
-      <div class="section-title">Tokens de Meta</div>
+      <div class="section-title">Tokens Meta</div>
       ${renderMetaTokenRows(ctx)}
     </div>
 

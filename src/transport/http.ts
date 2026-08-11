@@ -141,12 +141,12 @@ export function renderConsentPage(ctx: ConsentContext): string {
             const checked = t.name === ctx.activeName ? "checked" : "";
             const expiry =
               t.kind === "system_user"
-                ? "no expira"
+                ? "n'expire pas"
                 : t.expiresAt
-                  ? `${Math.max(0, Math.ceil((t.expiresAt - Date.now() / 1000) / 86400))} días`
+                  ? `${Math.max(0, Math.ceil((t.expiresAt - Date.now() / 1000) / 86400))} jours`
                   : "—";
             const expired = t.isExpired
-              ? '<span class="badge badge-warn">expirado</span>'
+              ? '<span class="badge badge-warn">expiré</span>'
               : "";
             const kind = t.kind === "system_user" ? "system" : "personal";
             const businessChip = t.businessName
@@ -162,16 +162,16 @@ export function renderConsentPage(ctx: ConsentContext): string {
             </label>`;
           })
           .join("\n")
-      : `<p class="no-tokens">No hay tokens conectados. Pega un System User token abajo o cierra sesión y vuelve a iniciar.</p>`;
+      : `<p class="no-tokens">Aucun token connecté. Collez un token System User ci-dessous, ou déconnectez-vous puis reconnectez-vous.</p>`;
 
   const initials = userInitials(ctx.user);
 
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="fr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Autorizar — Meta Ads MCP</title>
+  <title>Autoriser — Meta Ads MCP</title>
   <style>
 ${PAGE_STYLES}
   </style>
@@ -181,58 +181,58 @@ ${PAGE_STYLES}
     <div class="user">
       <div class="avatar">${escapeHtml(initials || "U")}</div>
       <div class="user-info">
-        <div class="user-name">${escapeHtml(ctx.user.name ?? "Usuario Meta")}</div>
+        <div class="user-name">${escapeHtml(ctx.user.name ?? "Utilisateur Meta")}</div>
         <div class="user-email">${escapeHtml(ctx.user.email ?? ctx.user.fbUserId)}</div>
       </div>
       <form method="POST" action="/auth/logout" class="inline">
-        <button type="submit" class="logout">Salir</button>
+        <button type="submit" class="logout">Se déconnecter</button>
       </form>
     </div>
 
-    <h1>Autorizar Meta Ads MCP</h1>
+    <h1>Autoriser Meta Ads MCP</h1>
     <p class="subtitle">
-      <span class="client">${clientId}</span> quiere acceder a tu servidor Meta Ads MCP.
+      <span class="client">${clientId}</span> souhaite accéder à votre serveur Meta Ads MCP.
     </p>
 
     <div class="section">
-      <div class="section-title">Permisos solicitados</div>
+      <div class="section-title">Permissions demandées</div>
       <ul class="permissions">
-        <li>• Leer y gestionar cuentas publicitarias de Meta</li>
-        <li>• Crear, actualizar y pausar campañas</li>
-        <li>• Acceder a reportes e insights</li>
-        <li>• Gestionar WhatsApp Business (números, plantillas, flows)</li>
+        <li>• Lire et gérer les comptes publicitaires Meta</li>
+        <li>• Créer, mettre à jour et mettre en pause des campagnes</li>
+        <li>• Accéder aux rapports et insights</li>
+        <li>• Gérer WhatsApp Business (numéros, modèles, flows)</li>
       </ul>
     </div>
 
     <div class="section">
-      <div class="section-title">Token activo de Meta</div>
+      <div class="section-title">Token Meta actif</div>
       ${tokenOptions}
     </div>
 
     <details>
-      <summary>Registrar System User token (no caduca)</summary>
+      <summary>Enregistrer un token System User (n'expire pas)</summary>
       <form method="POST" action="/auth/register-system-token">
         ${returnHidden}
-        <input type="text" name="name" placeholder="Nombre (ej. byads, client_acme)" required maxlength="64" pattern="[a-zA-Z0-9_-]{1,64}" />
-        <input type="password" name="access_token" placeholder="Pega el System User access token" required minlength="10" autocomplete="off" />
-        <button type="submit">Validar y guardar</button>
+        <input type="text" name="name" placeholder="Nom (ex. byads, client_acme)" required maxlength="64" pattern="[a-zA-Z0-9_-]{1,64}" />
+        <input type="password" name="access_token" placeholder="Collez le access token System User" required minlength="10" autocomplete="off" />
+        <button type="submit">Valider et enregistrer</button>
       </form>
     </details>
 
     ${renderApifySection({ status: ctx.apify, returnTo: fullPath, variant: "consent" })}
 
-    <a class="manage-link" href="${CONNECTIONS_PATH}">Gestionar conexiones →</a>
+    <a class="manage-link" href="${CONNECTIONS_PATH}">Gérer les connexions →</a>
 
     <form id="approve-form" method="POST" action="/authorize">
       ${hiddenFields}
       <button type="submit" class="approve" ${ctx.tokens.length === 0 ? "disabled" : ""}>
-        ${ctx.tokens.length === 0 ? "Conecta un token primero" : "Aprobar"}
+        ${ctx.tokens.length === 0 ? "Connectez d'abord un token" : "Approuver"}
       </button>
     </form>
     <form method="GET" action="${escapeHtml(ctx.query.redirect_uri || "/")}">
       <input type="hidden" name="error" value="access_denied" />
       ${ctx.query.state ? `<input type="hidden" name="state" value="${escapeHtml(ctx.query.state)}" />` : ""}
-      <button type="submit" class="deny">Denegar</button>
+      <button type="submit" class="deny">Refuser</button>
     </form>
   </div>
 </body>
@@ -595,9 +595,9 @@ export async function startHttpTransport(
           const recoverTo = safeReturnTo(req.body?.return);
           const link =
             recoverTo === "/authorize"
-              ? "Vuelve a iniciar la autorización desde tu cliente MCP."
-              : `<a href="${escapeHtml(recoverTo)}">Inicia de nuevo</a>.`;
-          res.status(401).type("html").send(`<p>Sesión expirada. ${link}</p>`);
+              ? "Relancez l'autorisation depuis votre client MCP."
+              : `<a href="${escapeHtml(recoverTo)}">Recommencer</a>.`;
+          res.status(401).type("html").send(`<p>Session expirée. ${link}</p>`);
           return;
         }
 
@@ -617,10 +617,10 @@ export async function startHttpTransport(
           const recoverTo = safeReturnTo(req.body?.return);
           const link =
             recoverTo === "/authorize"
-              ? "Vuelve a iniciar la autorización desde tu cliente MCP."
-              : `Vuelve a <a href="${escapeHtml(recoverTo)}">/authorize</a>.`;
+              ? "Relancez l'autorisation depuis votre client MCP."
+              : `Retournez sur <a href="${escapeHtml(recoverTo)}">/authorize</a>.`;
           res.status(400).type("html").send(
-            `<p>No hay token de Meta conectado. ${link}</p>`,
+            `<p>Aucun token Meta connecté. ${link}</p>`,
           );
           return;
         }
