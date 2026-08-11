@@ -91,7 +91,7 @@ describe("renderApifySection", () => {
     });
 
     expect(html).toContain("byads");
-    expect(html).toContain("conectado");
+    expect(html).toContain("connecté");
     expect(html).toContain('action="/auth/delete-apify-token"');
     expect(html).toContain("2026-08-06");
   });
@@ -170,7 +170,7 @@ describe("renderConnectionsPage", () => {
 
     expect(html).toContain("byads");
     expect(html).toContain("personal");
-    expect(html).toContain("activo");
+    expect(html).toContain("actif");
     // The non-active row gets a switch button instead.
     expect(html).toContain('action="/auth/select-token"');
   });
@@ -197,8 +197,8 @@ describe("renderConnectionsPage", () => {
         }),
       ],
     });
-    expect(html).toContain("no expira");
-    expect(html).toMatch(/[45] días/);
+    expect(html).toContain("n'expire pas");
+    expect(html).toMatch(/[45] jours/);
   });
 
   it("flags an expired token", () => {
@@ -207,13 +207,13 @@ describe("renderConnectionsPage", () => {
       tokens: [metaToken({ kind: "user", isExpired: true, expiresAt: 1 })],
     });
     expect(html).toContain("badge-warn");
-    expect(html).toContain("expirado");
+    expect(html).toContain("expiré");
   });
 
   it("does not throw with zero Meta tokens", () => {
     const html = renderConnectionsPage({ ...base, tokens: [], activeName: null });
     expect(html).toContain("no-tokens");
-    expect(html).toContain("No hay tokens de Meta");
+    expect(html).toContain("Aucun token Meta");
   });
 
   it("embeds the Apify section", () => {
