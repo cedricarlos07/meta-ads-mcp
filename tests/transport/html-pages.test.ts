@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   CONNECTIONS_PATH,
   renderApifySection,
@@ -91,7 +91,7 @@ describe("renderApifySection", () => {
     });
 
     expect(html).toContain("byads");
-    expect(html).toContain("connectÃ©");
+    expect(html).toContain("connecté");
     expect(html).toContain('action="/auth/delete-apify-token"');
     expect(html).toContain("2026-08-06");
   });
@@ -207,7 +207,7 @@ describe("renderConnectionsPage", () => {
       tokens: [metaToken({ kind: "user", isExpired: true, expiresAt: 1 })],
     });
     expect(html).toContain("badge-warn");
-    expect(html).toContain("expirÃ©");
+    expect(html).toContain("expiré");
   });
 
   it("does not throw with zero Meta tokens", () => {
