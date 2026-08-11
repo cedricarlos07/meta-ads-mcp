@@ -31,7 +31,7 @@ import { hashToken } from "../auth/token-store.js";
 import { getApifyTokenRepo } from "../store/apify-token-repo.js";
 import { ApifyApiClient } from "../apify/client.js";
 import type { ApifyEnvelope, ApifyUser } from "../apify/types.js";
-import { CONNECTIONS_PATH, renderConnectionsPage } from "./html-pages.js";
+import { CONNECTIONS_PATH, ORKESTRIA_HTML_CSP, renderConnectionsPage } from "./html-pages.js";
 
 const STANDALONE_RETURN_PATHS = new Set<string>([CONNECTIONS_PATH]);
 
@@ -168,14 +168,14 @@ function renderError(res: express.Response, status: number, message: string): vo
   // through escapeHtml in the future.
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",
+    ORKESTRIA_HTML_CSP,
   );
   res.status(status).type("html").send(
-    `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Auth error</title>
-    <style>body{background:#0f0f0f;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}
-    .card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:2.5rem;max-width:420px;text-align:center}
-    h1{color:#fca5a5;margin:0 0 0.5rem}p{color:#aaa;margin:0}</style></head>
-    <body><div class="card"><h1>Auth error</h1><p>${escapeHtml(message)}</p></div></body></html>`,
+    `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Erreur — Orkestria</title>
+    <style>body{font-family:Manrope,system-ui,sans-serif;background:linear-gradient(180deg,#fffaf3,#f5efe4);color:#1a1a1f;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:1rem}
+    .card{background:#fff;border:1px solid rgba(15,15,15,.08);border-radius:22px;padding:2rem;max-width:420px;text-align:center;box-shadow:0 30px 80px -36px rgba(20,20,20,.25)}
+    h1{font-family:Sora,sans-serif;color:#b42318;margin:0 0 .5rem;font-size:1.25rem}p{color:#6b6b76;margin:0;line-height:1.45}</style></head>
+    <body><div class="card"><h1>Erreur d’autorisation</h1><p>${escapeHtml(message)}</p></div></body></html>`,
   );
 }
 
@@ -383,17 +383,17 @@ export function mountAuthRoutes(
     await clearSession(req, res);
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",
+      ORKESTRIA_HTML_CSP,
     );
     res.status(200).type("html").send(
-      `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Session terminée</title>
-      <style>body{background:#0f0f0f;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:1rem}
-      .card{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:2rem;max-width:480px;text-align:center}
-      h1{color:#fff;margin:0 0 1rem;font-size:1.3rem}
-      p{color:#aaa;margin:0.5rem 0;font-size:0.95rem;line-height:1.5}</style></head>
+      `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Session terminée — Orkestria</title>
+      <style>body{font-family:Manrope,system-ui,sans-serif;background:linear-gradient(180deg,#fffaf3,#f5efe4);color:#1a1a1f;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:1rem}
+      .card{background:#fff;border:1px solid rgba(15,15,15,.08);border-radius:22px;padding:2rem;max-width:480px;text-align:center;box-shadow:0 30px 80px -36px rgba(20,20,20,.25)}
+      h1{font-family:Sora,sans-serif;color:#14141a;margin:0 0 1rem;font-size:1.3rem}
+      p{color:#6b6b76;margin:.5rem 0;font-size:.95rem;line-height:1.5}</style></head>
       <body><div class="card">
         <h1>Session terminée</h1>
-        <p>Votre session a bien été fermée. Vous pouvez fermer cet onglet et relancer l'autorisation depuis votre client MCP.</p>
+        <p>Votre session a bien été fermée. Vous pouvez fermer cet onglet et relancer la connexion Meta depuis Orkestria.</p>
       </div></body></html>`,
     );
   });
@@ -530,7 +530,7 @@ export function mountAuthRoutes(
 
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      ORKESTRIA_HTML_CSP,
     );
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Vary", "Cookie");

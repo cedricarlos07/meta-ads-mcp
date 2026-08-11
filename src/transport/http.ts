@@ -17,7 +17,10 @@ import { mountAuthRoutes, safeReturnTo } from "./auth-routes.js";
 import { escapeHtml } from "../utils/html.js";
 import {
   CONNECTIONS_PATH,
-  PAGE_STYLES,
+  ORKESTRIA_HTML_CSP,
+  brandFooter,
+  brandHeader,
+  pageHead,
   renderApifySection,
   userInitials,
 } from "./html-pages.js";
@@ -123,7 +126,6 @@ interface ConsentContext {
 }
 
 export function renderConsentPage(ctx: ConsentContext): string {
-  const clientId = escapeHtml(ctx.query.client_id || "Unknown");
   const hiddenFields = Object.entries(ctx.query)
     .map(
       ([k, v]) =>
@@ -169,15 +171,11 @@ export function renderConsentPage(ctx: ConsentContext): string {
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Autoriser — Meta Ads MCP</title>
-  <style>
-${PAGE_STYLES}
-  </style>
+${pageHead("Autoriser Orkestria — Meta Ads")}
 </head>
 <body>
   <div class="card">
+    ${brandHeader()}
     <div class="user">
       <div class="avatar">${escapeHtml(initials || "U")}</div>
       <div class="user-info">
@@ -189,9 +187,9 @@ ${PAGE_STYLES}
       </form>
     </div>
 
-    <h1>Autoriser Meta Ads MCP</h1>
+    <h1>Connecter Meta Ads</h1>
     <p class="subtitle">
-      <span class="client">${clientId}</span> souhaite accéder à votre serveur Meta Ads MCP.
+      <span class="client">Orkestria</span> a besoin d’accéder à vos comptes publicitaires Meta pour créer, optimiser et mettre en pause vos campagnes.
     </p>
 
     <div class="section">
@@ -226,7 +224,7 @@ ${PAGE_STYLES}
     <form id="approve-form" method="POST" action="/authorize">
       ${hiddenFields}
       <button type="submit" class="approve" ${ctx.tokens.length === 0 ? "disabled" : ""}>
-        ${ctx.tokens.length === 0 ? "Connectez d'abord un token" : "Approuver"}
+        ${ctx.tokens.length === 0 ? "Connectez d'abord un token" : "Autoriser Orkestria"}
       </button>
     </form>
     <form method="GET" action="${escapeHtml(ctx.query.redirect_uri || "/")}">
@@ -234,6 +232,7 @@ ${PAGE_STYLES}
       ${ctx.query.state ? `<input type="hidden" name="state" value="${escapeHtml(ctx.query.state)}" />` : ""}
       <button type="submit" class="deny">Refuser</button>
     </form>
+    ${brandFooter()}
   </div>
 </body>
 </html>`;
@@ -564,7 +563,7 @@ export async function startHttpTransport(
 
       res.setHeader(
         "Content-Security-Policy",
-        `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${redirectOrigin}`,
+        `${ORKESTRIA_HTML_CSP.replace("form-action 'self'", `form-action 'self' ${redirectOrigin}`)}`,
       );
       // The page renders token names, Business Manager names and the Apify
       // account — none of it belongs in a shared or back-button cache.
